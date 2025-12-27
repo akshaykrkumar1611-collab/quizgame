@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ultimate Quiz Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      background: #222;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    #quiz-container {
+      max-width: 600px;
+      width: 90%;
+      margin-top: 30px;
+      background: #333;
+      padding: 20px;
+      border-radius: 10px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    button {
+      display: block;
+      width: 80%;
+      margin: 10px auto;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background-color: #555;
+      color: white;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #777;
+    }
+
+    #score, #level, #timer, #highScore {
+      margin: 5px 0;
+      font-size: 18px;
+    }
+
+    #musicBtn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 500px) {
+      button { width: 90%; font-size: 18px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="quiz-container">
+  <h2>Ultimate Quiz Game 🎓</h2>
+  <div id="level">Level: 1</div>
+  <div id="timer">Time: 15</div>
+  <div id="question"></div>
+  <div id="answers"></div>
+  <div id="score">Score: 0</div>
+  <div id="highScore">High Score: 0</div>
+  <button id="musicBtn">🎵 Music On</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const quizData = [
+    { question: "What is the capital of India?", options: ["Mumbai","Delhi","Kolkata","Chennai"], answer:"Delhi", level:1 },
+    { question: "Which planet is known as the Red Planet?", options: ["Earth","Mars","Jupiter","Venus"], answer:"Mars", level:1 },
+    { question: "Who wrote 'Romeo and Juliet'?", options:["Shakespeare","Hemingway","Dickens","Tolstoy"], answer:"Shakespeare", level:2 },
+    { question: "Which gas do plants absorb?", options:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], answer:"Carbon Dioxide", level:2 },
+    { question: "What is 5 + 7?", options:["10","11","12","13"], answer:"12", level:1 },
+    { question: "Largest ocean on Earth?", options:["Atlantic","Indian","Arctic","Pacific"], answer:"Pacific", level:3 },
+    { question: "H2O is chemical formula for?", options:["Oxygen","Water","Hydrogen","Helium"], answer:"Water", level:1 },
+    { question: "Which country invented paper?", options:["China","Egypt","India","Greece"], answer:"China", level:3 },
+    { question: "Speed of light approx?", options:["300,000 km/s","150,000 km/s","1,000 km/s","30,000 km/s"], answer:"300,000 km/s", level:3 },
+    { question: "Who painted Mona Lisa?", options:["Van Gogh","Da Vinci","Picasso","Michelangelo"], answer:"Da Vinci", level:2 }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let level = 1;
+  let time = 15;
+  let timerInterval;
+  let musicPlaying = false;
+
+  const questionEl = document.getElementById("question");
+  const answersEl = document.getElementById("answers");
+  const scoreEl = document.getElementById("score");
+  const levelEl = document.getElementById("level");
+  const timerEl = document.getElementById("timer");
+  const highScoreEl = document.getElementById("highScore");
+  const bgMusic = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+
+  let highScore = localStorage.getItem("quizHighScore") || 0;
+  highScoreEl.innerText = "High Score: " + highScore;
+
+  musicBtn.onclick = () => {
+    if(musicPlaying){
+      bgMusic.pause();
+      musicPlaying = false;
+      musicBtn.innerText = "🎵 Music Off";
+    } else {
+      bgMusic.play();
+      musicPlaying = true;
+      musicBtn.innerText = "🎵 Music On";
+    }
+  }
+
+  function loadQuestion() {
+    if(currentQuestion >= quizData.length){
+      clearInterval(timerInterval);
+      questionEl.innerHTML = "🎉 Quiz Finished!";
+      answersEl.innerHTML = `Final Score: ${score}/${quizData.length}`;
+      if(score > highScore){
+        localStorage.setItem("quizHighScore", score);
+        highScoreEl.innerText = "High Score: " + score;
+        alert("🏆 New High Score: " + score);
+      }
+      return;
+    }
+
+    const q = quizData[currentQuestion];
+    questionEl.innerText = q.question;
+    answersEl.innerHTML = "";
+    levelEl.innerText = "Level: " + q.level;
+
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(opt);
+      answersEl.appendChild(btn);
+    });
+
+    time = 15;
+    timerEl.innerText = `Time: ${time}`;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      time--;
+      timerEl.innerText = `Time: ${time}`;
+      if(time <= 0){
+        currentQuestion++;
+        loadQuestion();
+      }
+    }, 1000);
+  }
+
+  function checkAnswer(selected){
+    if(selected === quizData[currentQuestion].answer){
+      score++;
+      scoreEl.innerText = "Score: " + score;
+    }
+    currentQuestion++;
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+  </html>
